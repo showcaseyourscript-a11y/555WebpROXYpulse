@@ -1,0 +1,6 @@
+{
+  "name": "PulseProxyWeb",
+  "description": "Fast, secure web proxy service with custom server regions, link encryption, speed test, and instant anonymous browsing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

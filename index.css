@@ -1,0 +1,311 @@
+import React, { useState } from 'react';
+import { Bookmark as BookmarkType, HistoryItem } from '../types';
+import { 
+  Bookmark as BookmarkIcon, 
+  History, 
+  Plus, 
+  Trash2, 
+  ExternalLink, 
+  Clock, 
+  Globe, 
+  Search,
+  BookOpen,
+  Code2,
+  MessageSquare,
+  Play,
+  Tv,
+  Archive,
+  Star
+} from 'lucide-react';
+
+interface HistoryAndBookmarksProps {
+  bookmarks: BookmarkType[];
+  history: HistoryItem[];
+  onLaunchUrl: (url: string) => void;
+  onAddBookmark: (bookmark: Omit<BookmarkType, 'id'>) => void;
+  onDeleteBookmark: (id: string) => void;
+  onClearHistory: () => void;
+}
+
+const CATEGORY_LABELS = {
+  popular: 'Популярные',
+  search: 'Поиск',
+  media: 'Медиа & Видео',
+  tech: 'IT & Разработка',
+  privacy: 'Приватность',
+};
+
+export const HistoryAndBookmarks: React.FC<HistoryAndBookmarksProps> = ({
+  bookmarks,
+  history,
+  onLaunchUrl,
+  onAddBookmark,
+  onDeleteBookmark,
+  onClearHistory,
+}) => {
+  const [activeTab, setActiveTab] = useState<'bookmarks' | 'history'>('bookmarks');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newUrl, setNewUrl] = useState('');
+  const [filterCategory, setFilterCategory] = useState<string>('all');
+
+  const handleAddSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newUrl.trim()) return;
+    onAddBookmark({
+      title: newTitle.trim(),
+      url: newUrl.trim(),
+      category: 'popular',
+      icon: 'Globe',
+      color: 'from-cyan-600 to-blue-700',
+    });
+    setNewTitle('');
+    setNewUrl('');
+    setShowAddModal(false);
+  };
+
+  const filteredBookmarks = filterCategory === 'all'
+    ? bookmarks
+    : bookmarks.filter(b => b.category === filterCategory);
+
+  return (
+    <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      
+      {/* Tab bar header */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+        <div className="flex items-center gap-2 bg-slate-900/90 border border-slate-800 p-1 rounded-xl">
+          <button
+            onClick={() => setActiveTab('bookmarks')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'bookmarks'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <BookmarkIcon className="w-3.5 h-3.5" />
+            <span>Закладки ({bookmarks.length})</span>
+          </button>
+          
+          <button
+            onClick={() => setActiveTab('history')}
+            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all ${
+              activeTab === 'history'
+                ? 'bg-cyan-600 text-white shadow-md'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            <History className="w-3.5 h-3.5" />
+            <span>История посещений ({history.length})</span>
+          </button>
+        </div>
+
+        {activeTab === 'bookmarks' ? (
+          <button
+            onClick={() => setShowAddModal(true)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-slate-900 hover:bg-slate-800 border border-slate-700 text-cyan-400 rounded-xl text-xs font-semibold transition-colors"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Добавить закладку</span>
+          </button>
+        ) : (
+          history.length > 0 && (
+            <button
+              onClick={onClearHistory}
+              className="flex items-center gap-1.5 px-3.5 py-2 bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/40 text-rose-300 rounded-xl text-xs font-medium transition-colors"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Очистить историю</span>
+            </button>
+          )
+        )}
+      </div>
+
+      {/* BOOKMARKS TAB CONTENT */}
+      {activeTab === 'bookmarks' && (
+        <div className="space-y-6">
+          
+          {/* Categories filter */}
+          <div className="flex flex-wrap gap-2 text-xs">
+            <button
+              onClick={() => setFilterCategory('all')}
+              className={`px-3 py-1.5 rounded-lg border font-medium transition-colors ${
+                filterCategory === 'all'
+                  ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                  : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Все категории
+            </button>
+            {Object.entries(CATEGORY_LABELS).map(([catKey, label]) => (
+              <button
+                key={catKey}
+                onClick={() => setFilterCategory(catKey)}
+                className={`px-3 py-1.5 rounded-lg border font-medium transition-colors ${
+                  filterCategory === catKey
+                    ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40'
+                    : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* Bookmarks Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {filteredBookmarks.map((bookmark) => (
+              <div
+                key={bookmark.id}
+                className="group relative bg-slate-900/80 hover:bg-slate-800/80 border border-slate-800/90 hover:border-cyan-500/40 rounded-2xl p-4 transition-all duration-300 hover:shadow-xl hover:shadow-cyan-950/20 flex flex-col justify-between"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${bookmark.color || 'from-cyan-600 to-blue-700'} flex items-center justify-center text-white shadow-md shrink-0`}>
+                      <Globe className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-white text-base group-hover:text-cyan-300 transition-colors">
+                        {bookmark.title}
+                      </h3>
+                      <p className="text-xs text-slate-400 font-mono line-clamp-1">{bookmark.url}</p>
+                    </div>
+                  </div>
+
+                  {/* Delete button */}
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteBookmark(bookmark.id);
+                    }}
+                    title="Удалить закладку"
+                    className="opacity-0 group-hover:opacity-100 p-1.5 text-slate-500 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-all"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {bookmark.description && (
+                  <p className="text-xs text-slate-400 mt-3 line-clamp-2">
+                    {bookmark.description}
+                  </p>
+                )}
+
+                <div className="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between">
+                  <span className="text-[10px] text-cyan-400 uppercase tracking-wider bg-cyan-950/60 px-2 py-0.5 rounded border border-cyan-800/40">
+                    {CATEGORY_LABELS[bookmark.category as keyof typeof CATEGORY_LABELS] || 'Сайт'}
+                  </span>
+                  
+                  <button
+                    onClick={() => onLaunchUrl(bookmark.url)}
+                    className="flex items-center gap-1.5 text-xs font-semibold text-cyan-400 hover:text-cyan-300 group-hover:translate-x-1 transition-all"
+                  >
+                    <span>Открыть</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+        </div>
+      )}
+
+      {/* HISTORY TAB CONTENT */}
+      {activeTab === 'history' && (
+        <div className="space-y-3">
+          {history.length === 0 ? (
+            <div className="text-center py-12 bg-slate-900/40 border border-slate-800 rounded-2xl space-y-2">
+              <Clock className="w-8 h-8 text-slate-600 mx-auto" />
+              <p className="text-slate-400 font-medium text-sm">История веб-серфинга пуста</p>
+              <p className="text-slate-500 text-xs">Запусти адресы через PulseProxyWeb для автоматического сохранения истории</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-800/80 bg-slate-900/60 border border-slate-800 rounded-2xl overflow-hidden">
+              {history.map((item) => (
+                <div
+                  key={item.id}
+                  className="p-3.5 hover:bg-slate-800/50 flex items-center justify-between gap-4 transition-colors text-xs"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Globe className="w-4 h-4 text-cyan-400 shrink-0" />
+                    <div className="min-w-0">
+                      <p className="font-semibold text-slate-200 truncate">{item.title || item.url}</p>
+                      <p className="text-slate-400 font-mono text-[11px] truncate">{item.url}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-4 shrink-0">
+                    <span className="text-slate-500 text-[10px]">
+                      {new Date(item.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </span>
+                    <button
+                      onClick={() => onLaunchUrl(item.url)}
+                      className="px-3 py-1 bg-cyan-950 hover:bg-cyan-900 text-cyan-300 border border-cyan-800/60 rounded-lg font-semibold transition-colors"
+                    >
+                      Открыть
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* ADD BOOKMARK MODAL */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleAddSubmit} className="bg-slate-900 border border-slate-800 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+            <h3 className="font-bold text-white text-lg flex items-center gap-2">
+              <Star className="w-5 h-5 text-amber-400" />
+              <span>Добавить новую закладку</span>
+            </h3>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="text-slate-300 font-semibold block mb-1">Название сайта:</label>
+                <input
+                  type="text"
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  placeholder="Например: Мой любимый форум"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="text-slate-300 font-semibold block mb-1">URL адрес:</label>
+                <input
+                  type="text"
+                  value={newUrl}
+                  onChange={(e) => setNewUrl(e.target.value)}
+                  placeholder="https://example.com"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-cyan-500"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="px-4 py-2 bg-slate-800 text-slate-300 rounded-xl text-xs font-semibold"
+              >
+                Отмена
+              </button>
+              <button
+                type="submit"
+                className="px-4 py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-xl text-xs font-bold shadow-md"
+              >
+                Сохранить
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+    </div>
+  );
+};

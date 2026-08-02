@@ -1,0 +1,50 @@
+export interface ProxySettings {
+  serverRegion: string;
+  encodeUrlType: 'raw' | 'b64' | 'hex';
+  allowCookies: boolean;
+  stripScripts: boolean;
+  removeObjects: boolean;
+  userAgent: string;
+  viewMode: 'iframe' | 'direct';
+}
+
+export interface ProxyNode {
+  id: string;
+  name: string;
+  country: string;
+  ip: string;
+  pingMs: number;
+  status: string;
+  loadPercentage: number;
+}
+
+export interface Bookmark {
+  id: string;
+  title: string;
+  url: string;
+  category: 'popular' | 'media' | 'search' | 'privacy' | 'tech';
+  icon: string;
+  color: string;
+  description?: string;
+}
+
+export interface HistoryItem {
+  id: string;
+  url: string;
+  title: string;
+  timestamp: number;
+  region: string;
+}
+
+export interface SiteCheckResult {
+  url: string;
+  reachable: boolean;
+  status?: number;
+  statusText?: string;
+  responseTimeMs?: number;
+  server?: string;
+  contentType?: string;
+  sslSecured?: boolean;
+  bypassAvailable?: boolean;
+  error?: string;
+}
